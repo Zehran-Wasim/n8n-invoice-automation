@@ -1,0 +1,612 @@
+{
+  "name": "Invoice workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1HgMYPDb4b2F9DTs2NsSYtgXHbey58EBt",
+          "mode": "list",
+          "cachedResultName": "Projects",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1HgMYPDb4b2F9DTs2NsSYtgXHbey58EBt"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -48
+      ],
+      "id": "24a6a015-d881-4eac-af94-8188852bfe67",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "B6Fu8wFPX3Tld3mA",
+          "name": "zehranwasim1122@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        -48
+      ],
+      "id": "a6ffbb49-102a-4a83-82a9-9c535a6b0862",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Invoice Number",
+              "description": "The number of the Invoice",
+              "required": true
+            },
+            {
+              "name": "Client name",
+              "description": "The name of the Client",
+              "required": true
+            },
+            {
+              "name": "Client email",
+              "description": "The email of the Client",
+              "required": true
+            },
+            {
+              "name": "Client address",
+              "description": "The address of the client",
+              "required": true
+            },
+            {
+              "name": "Client Phone",
+              "description": "The Phone Number of the Client",
+              "required": true
+            },
+            {
+              "name": "Total amount",
+              "description": "The total amount of the invoice",
+              "required": true
+            },
+            {
+              "name": "Invoice date",
+              "type": "date",
+              "description": "The date the invoice was sent",
+              "required": true
+            },
+            {
+              "name": "Due date",
+              "type": "date",
+              "description": "The date the invoice is due",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nOnly extract relevant information from the text.\nIf you do not know the value of an attribute asked to extract, you may omit the attribute's value."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        -608,
+        -48
+      ],
+      "id": "12329064-3a2b-4c53-b041-a34cfb7f5c89",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        160
+      ],
+      "id": "346c1185-a149-4cc1-8661-4524650fdf02",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vMs5CVmIzk7rgDR0",
+          "name": "Gemini key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-8h6h_vJvGFxJqzyzeXci8-fx0cxFU_WuU47Rd6nH3U",
+          "mode": "list",
+          "cachedResultName": "Invoice DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-8h6h_vJvGFxJqzyzeXci8-fx0cxFU_WuU47Rd6nH3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-8h6h_vJvGFxJqzyzeXci8-fx0cxFU_WuU47Rd6nH3U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice Number": "={{ $json.output['Invoice Number'] }}",
+            "Client name": "={{ $json.output['Client name'] }}",
+            "Client email": "={{ $json.output['Client email'] }}",
+            "Client address": "={{ $json.output['Client address'] }}",
+            "Client Phone": "={{ $json.output['Client Phone'] }}",
+            "Total amount": "={{ $json.output['Total amount'] }}",
+            "Invoice date": "={{ $json.output['Invoice date'] }}",
+            "Due date": "={{ $json.output['Due date'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client name",
+              "displayName": "Client name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client email",
+              "displayName": "Client email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client address",
+              "displayName": "Client address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Phone",
+              "displayName": "Client Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total amount",
+              "displayName": "Total amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice date",
+              "displayName": "Invoice date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Due date",
+              "displayName": "Due date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "090b8f87-5e8b-4023-b18f-107934a8a238",
+      "name": "Update DB",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "u328F6ED1OSXZmUd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1008,
+        -48
+      ],
+      "id": "e1acf9f3-9822-4ce4-aa7d-09ae4cc6cf91",
+      "name": "Download Binary",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "B6Fu8wFPX3Tld3mA",
+          "name": "zehranwasim1122@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Invoice number:{{ $json['Invoice Number'] }}\nClient name:{{ $json['Client name'] }}\nClient email:{{ $json['Client email'] }}\nTotal amount:{{ $json['Total amount'] }}\nInvoice date:{{ $json['Invoice date'] }}\ninvoice due date:{{ $json['Due date'] }}"
+            },
+            {
+              "content": "=You are an email generation AI for ABC CORP.\n\nYou will receive invoice information.\n\nYour task is to generate:\n1. A subject line\n2. An email body\n\nRULES:\n- Do NOT mention payments\n- Do NOT mention follow ups\n- Do NOT mention sales\n- Do NOT mention whether invoice is paid\n- Keep tone professional\n- Return ONLY JSON\n- Do NOT wrap output in markdown\n- Do NOT explain anything\n- Do NOT add extra text before or after JSON\n\nReturn output EXACTLY in this format:\n\n{\n  \"Subject\": \"string\",\n  \"Email\": \"string\"\n}",
+              "role": "model"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -64
+      ],
+      "id": "d5f94067-b11b-4e4e-9ff3-a2ada4606513",
+      "name": "Create Email",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vMs5CVmIzk7rgDR0",
+          "name": "Gemini key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=zehranwasim1122@gmail.com\n",
+        "subject": "={{ $json.Subject }}",
+        "emailType": "text",
+        "message": "={{ $json.Email }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        -48
+      ],
+      "id": "2e8d11e2-a19f-4249-bffc-5640077b0067",
+      "name": "Send a message",
+      "webhookId": "e364fde4-24ea-408c-9041-2a78e99c5234",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dhxJcg4jRoJgPw2C",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Simplest way to grab the text in \"Each Item\" mode\nconst rawText = $json.content.parts[0].text;\n\ntry {\n  return JSON.parse(rawText);\n} catch (error) {\n  return {\n    error: \"Failed to parse JSON\",\n    rawReceived: rawText\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "d1e3378f-b266-4124-abb7-935c80e68e06",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {
+    "Google Drive Trigger": [
+      {
+        "json": {
+          "kind": "drive#file",
+          "fileExtension": "pdf",
+          "copyRequiresWriterPermission": false,
+          "md5Checksum": "7d32b9fb88a22dd60618f41a694b3033",
+          "writersCanShare": true,
+          "viewedByMe": true,
+          "mimeType": "application/pdf",
+          "parents": [
+            "1HgMYPDb4b2F9DTs2NsSYtgXHbey58EBt"
+          ],
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBMUPwXa5gXL59UV0ksi7lfdGM6dbQxQsBWL2n_zliUQjaN1Xl7ZyDpb0KITkNjcxd0fQgJGr-n3Mm4rZL4cBDtOAOFkVLhl7LNVl7M_J89INhZ8lA=s220",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "shared": false,
+          "lastModifyingUser": {
+            "displayName": "Zehran Wasim",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "12451140057001947520",
+            "emailAddress": "zehranwasim1122@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKYM0Jbb1OOLIUrlf1hbLamuGTD4LBEyhJxh8XrV6WxH39c5tE=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Zehran Wasim",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "12451140057001947520",
+              "emailAddress": "zehranwasim1122@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKYM0Jbb1OOLIUrlf1hbLamuGTD4LBEyhJxh8XrV6WxH39c5tE=s64"
+            }
+          ],
+          "headRevisionId": "0B1-TXoLfpCUnMzJ6dXowcWs5a1hiZ1ZEcmRLWXgrbXlpTHNNPQ",
+          "webViewLink": "https://drive.google.com/file/d/1wSm83SBojxGzOMM0TLqXC5vAdzHtAUVZ/view?usp=drivesdk",
+          "webContentLink": "https://drive.google.com/uc?id=1wSm83SBojxGzOMM0TLqXC5vAdzHtAUVZ&export=download",
+          "size": "59839",
+          "viewersCanCopyContent": true,
+          "permissions": [
+            {
+              "id": "12451140057001947520",
+              "displayName": "Zehran Wasim",
+              "type": "user",
+              "kind": "drive#permission",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKYM0Jbb1OOLIUrlf1hbLamuGTD4LBEyhJxh8XrV6WxH39c5tE=s64",
+              "emailAddress": "zehranwasim1122@gmail.com",
+              "role": "owner",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "hasThumbnail": true,
+          "spaces": [
+            "drive"
+          ],
+          "id": "1wSm83SBojxGzOMM0TLqXC5vAdzHtAUVZ",
+          "name": "ABC Tech Solutions Invoice.pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "createdTime": "2026-05-03T13:39:54.741Z",
+          "modifiedTime": "2026-05-03T13:39:01.000Z",
+          "modifiedByMeTime": "2026-05-03T13:39:01.000Z",
+          "viewedByMeTime": "2026-05-03T13:39:54.741Z",
+          "quotaBytesUsed": "59839",
+          "version": "3",
+          "originalFilename": "ABC Tech Solutions Invoice.pdf",
+          "ownedByMe": true,
+          "fullFileExtension": "pdf",
+          "isAppAuthorized": false,
+          "capabilities": {
+            "canChangeViewersCanCopyContent": true,
+            "canEdit": true,
+            "canCopy": true,
+            "canComment": true,
+            "canAddChildren": false,
+            "canDelete": true,
+            "canDownload": true,
+            "canListChildren": false,
+            "canRemoveChildren": false,
+            "canRename": true,
+            "canTrash": true,
+            "canReadRevisions": true,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canMoveItemIntoTeamDrive": true,
+            "canUntrash": true,
+            "canModifyContent": true,
+            "canMoveItemOutOfDrive": true,
+            "canAddMyDriveParent": false,
+            "canRemoveMyDriveParent": true,
+            "canMoveItemWithinDrive": true,
+            "canShare": true,
+            "canMoveChildrenWithinDrive": false,
+            "canModifyContentRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canAcceptOwnership": false,
+            "canReadLabels": false,
+            "canModifyLabels": false,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canRemoveContentRestriction": false,
+            "canDisableInheritedPermissions": false,
+            "canEnableInheritedPermissions": true,
+            "canChangeItemDownloadRestriction": true,
+            "canStartApproval": false
+          },
+          "thumbnailVersion": "1",
+          "modifiedByMe": true,
+          "permissionIds": [
+            "12451140057001947520"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "sha1Checksum": "895bf2ed72edccbc154ddd6fa38bb0d1d445e331",
+          "sha256Checksum": "81a5bb853f09ec14b997888270d35bc3271230f73d797530a2f3fabba801bddd",
+          "inheritedPermissionsDisabled": false,
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "clientEncryptionDetails": {
+            "decryptionMetadata": {
+              "wrappedKey": "",
+              "kaclsId": "0",
+              "aes256GcmChunkSize": "unset",
+              "keyFormat": "unsetKeyFormat",
+              "encryptionResourceKeyHash": ""
+            }
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Update DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Binary": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update DB": {
+      "main": [
+        [
+          {
+            "node": "Create Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Email": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "19792700-7b59-44b7-a956-5b2726ae1583",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ecbb9a86669be210b0750bddf3fce5c52c8449a17112b7f6ce16b2b6adb06d9f"
+  },
+  "id": "8eGL3VqW24LpgseO",
+  "tags": []
+}
